@@ -155,11 +155,14 @@ select department, EmployeeName, Salary from mulazim
 where salary > (Select AVG(Salary) as  AVGSALARY from mulazim)
 
 
-select m1.department, m1.EmployeeName, m1.Salary from mulazim m1
-where salary > (Select AVG(m2.Salary) as  AVGSALARY from mulazim m2
-inner join mulazim
- on m2.Department =  m1.Department
-)
+SELECT m1.Department, m1.EmployeeName, m1.Salary
+FROM Mulazim AS m1
+WHERE m1.Salary >
+(
+    SELECT AVG(m2.Salary)
+    FROM Mulazim AS m2
+    WHERE m2.Department = m1.Department
+);
 
 
 
@@ -468,9 +471,16 @@ group by Department
 /*12. Count employees in each department whose salary is below the department average.
 
 Level: Advanced*/
-select Department, salary, Count(*) as TOTAL_NUMBER, AVG(Salary) as total_Salary from mulazim 
-Group by Department 
-having AVG(Salary) > Salary 
+-- Correct solution: count employees whose salary is below their own department average.
+SELECT m1.Department, COUNT(*) AS TotalEmployeesBelowDepartmentAverage
+FROM Mulazim AS m1
+WHERE m1.Salary <
+(
+    SELECT AVG(m2.Salary)
+    FROM Mulazim AS m2
+    WHERE m2.Department = m1.Department
+)
+GROUP BY m1.Department; 
 
 select m1.Department,  Count(*) as TOTAL_NUMBER  from mulazim m1
 where m1.salary < (Select AVG(m2.Salary) as total_Salary from mulazim m2 
@@ -932,7 +942,9 @@ Where YearsOfService> DepartmentAverageYears
 
 
 /****************************************STORED PROCEDURES***********************************************************************/
-;CREATE PROCEDURE RECOARDS 
+
+GO
+CREATE PROCEDURE RECOARDS 
 AS
 BEGIN
 
@@ -940,12 +952,14 @@ SELECT * FROM MULAZIM
 
 END
 
+GO
 EXEC RECOARDS
 
 /*🔹 SP – Question 2 (Beginner)
 
 Create a stored procedure that accepts a department name as a parameter and returns employees from that department.*/
 
+GO
 CREATE PROCEDURE DEP_DATA
 @DepsrtmentName Varchar(50) 
 as
@@ -954,6 +968,7 @@ SELECT EmployeeName, Department from mulazim
 where Department = @DepsrtmentName
 END
 
+GO
 EXEC DEP_DATA 'IT'
 
 /*🔥 SP – Question 3 (Beginner/Intermediate)
@@ -961,7 +976,8 @@ EXEC DEP_DATA 'IT'
 Task: Create a stored procedure that accepts a salary value as a parameter and returns all employees whose salary 
 is greater than that value.*/
 
-Alter PRocedure SALARY_SP
+GO
+Alter PROCEDURE SALARY_SP
 @SALARY_VAlue INT
 as 
 BEgin 
@@ -969,6 +985,7 @@ Select EmployeeName, Department, Salary from mulazim
 Where Salary > @SALARY_VAlue
 end
 
+GO
 EXEC SALARY_SP 20000
 
 /*🔹 SP – Question 4 (Intermediate)
@@ -982,13 +999,15 @@ Department
 
 EmployeeCount*/
 
-Create procedure TOTAL_NO_OF_EMPLOYEES
+GO
+Create PROCEDURE TOTAL_NO_OF_EMPLOYEES
 as 
 begin
 select Department, count(*) as EmployeeCount from mulazim
 group by Department
 end
 
+GO
 exec TOTAL_NO_OF_EMPLOYEES 
 
 /*Question 5 (Intermediate/Advanced)
@@ -1004,7 +1023,8 @@ Department
 
 HireDate*/
 
-CREate procedure HIRED
+GO
+CREate PROCEDURE HIRED
 @HireAfterDate DATE
 as 
 Begin 
@@ -1012,6 +1032,7 @@ Select EmployeeName, department, HireDate from mulazim
 where Hiredate> @HireAfterDate
 END
 
+GO
 exec HIRED '2025-01-25'
 
 
@@ -1024,7 +1045,8 @@ Department
 Salary
 DeptAverageSalary*/
 
-Create procedure Salary_ABOVE_AVG
+GO
+Create PROCEDURE Salary_ABOVE_AVG
 as 
 Begin 
 Select EmployeeName, Department, salary from mulazim m
@@ -1032,10 +1054,11 @@ where Salary > (Select AVG(Salary) as DeptAverageSalary from mulazim m1
 where m1.Department = m.Department)
 End
 
+GO
 Exec Salary_ABOVE_AVG
 
-
-Create procedure SalaryABOVEAVG
+GO
+Create PROCEDURE SalaryABOVEAVG
 as 
 Begin 
 WITH CTE AS
@@ -1061,10 +1084,12 @@ SELECT
     a.DeptAverageSalary
 FROM CTE c
 JOIN AVGSALARY a
-    ON c.Department = a.Department;
+    ON c.Department = a.Department
+WHERE c.Salary > a.DeptAverageSalary;
 
 end
 
+GO
 Exec SalaryABOVEAVG
 
 
@@ -1078,6 +1103,7 @@ Department
 Salary
 Rank*/
 
+GO
 CREATE PROCEDURE THIRDHIGHESTSalary 
 as
 Begin
@@ -1088,8 +1114,11 @@ Dense_Rank() OVER(Partition by Department Order by Salary DESC) as Ranking
 from mulazim
 )
 SELECT EmployeeName, Department, Salary ,Ranking from CTE
-Where Ranking = 3
+Where Ranking <= 3
 END
+GO
+
+GO
 EXEC THIRDHIGHESTSalary
 
 
@@ -1098,6 +1127,7 @@ EXEC THIRDHIGHESTSalary
 /*Create a stored procedure that returns highest paid employee of each department
 (CTE + ROW_NUMBER() use karo)*/
 
+GO
 CREATE PROCEDURE FirstHIGHESTSalary 
 as
 Begin
@@ -1110,6 +1140,8 @@ from mulazim
 SELECT EmployeeName, Department, Salary ,Ranking from CTE
 Where Ranking = 1
 END
+
+GO
 EXEC FirstHIGHESTSalary
 
 
@@ -1117,6 +1149,7 @@ EXEC FirstHIGHESTSalary
 Create a stored procedure that calculates the total salary budget for each department and returns only those
 departments whose total salary is greater than 300,000.*/
 
+GO
 CREATE PROCEDURE TOTAL_SALARRY 
 AS
 BEGIN
@@ -1125,12 +1158,15 @@ Group by Department
 Having SUM(Salary) > 300000
 END
 
+GO
 EXEC TOTAL_SALARRY
 
 /*Question 10 (Advanced)
 
 Task:
 Create a stored procedure that returns top 2 highest paid employees in each department.*/
+
+GO
 CREATE PROCEDURE TOP_SALARY
 as
 BEGIN
@@ -1145,6 +1181,7 @@ Select EmployeeName, Department, Salary from TOP_TWO_SALARYS
 Where Ranking <= 2
 END
 
+GO
 exec TOP_SALARY
 
 
@@ -1152,6 +1189,7 @@ exec TOP_SALARY
 Create a stored procedure that accepts a salary value as a parameter and returns all employees who have salary 
 greater than this value and belong to a specific department.*/
 
+GO
 CREATE PROCEDURE PARAMETER_SALARYANDDEPARTMENT
 @salary INT,
 @Department Varchar(50)
@@ -1161,13 +1199,14 @@ SELECT EmployeeName, Department,Salary from mulazim
 where Salary > @salary and Department = @Department
 END 
 
-
+GO
 EXEC PARAMETER_SALARYANDDEPARTMENT 21000,'IT'
 
 /*🔥 Question 12 (Advanced – CTE + Ranking + Parameter)
 Create a stored procedure that accepts a department name as parameter and returns the top 3 highest paid 
 employees in that department*/
 
+GO
 Create PROCEDURE THIRDHIGHEST
 @DeptName VARCHAR(50)
 as
@@ -1182,6 +1221,8 @@ where Department = @DeptName
 SELECT EmployeeName, Department, Salary ,Ranking from CTE
 Where Ranking <= 3
 END
+
+GO
 EXEC THIRDHIGHEST 'IT'
 
 
