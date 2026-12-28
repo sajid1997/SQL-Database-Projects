@@ -944,7 +944,7 @@ Where YearsOfService> DepartmentAverageYears
 /****************************************STORED PROCEDURES***********************************************************************/
 
 GO
-CREATE PROCEDURE RECOARDS 
+CREATE OR CREATE OR ALTER PROCEDURE RECOARDS 
 AS
 BEGIN
 
@@ -960,7 +960,7 @@ EXEC RECOARDS
 Create a stored procedure that accepts a department name as a parameter and returns employees from that department.*/
 
 GO
-CREATE PROCEDURE DEP_DATA
+CREATE OR CREATE OR ALTER PROCEDURE DEP_DATA
 @DepsrtmentName Varchar(50) 
 as
 BEGIN
@@ -977,7 +977,7 @@ Task: Create a stored procedure that accepts a salary value as a parameter and r
 is greater than that value.*/
 
 GO
-Alter PROCEDURE SALARY_SP
+CREATE OR ALTER PROCEDURE SALARY_SP
 @SALARY_VAlue INT
 as 
 BEgin 
@@ -1000,7 +1000,7 @@ Department
 EmployeeCount*/
 
 GO
-Create PROCEDURE TOTAL_NO_OF_EMPLOYEES
+CREATE OR CREATE OR ALTER PROCEDURE TOTAL_NO_OF_EMPLOYEES
 as 
 begin
 select Department, count(*) as EmployeeCount from mulazim
@@ -1024,7 +1024,7 @@ Department
 HireDate*/
 
 GO
-CREate PROCEDURE HIRED
+CREATE OR CREATE OR ALTER PROCEDURE HIRED
 @HireAfterDate DATE
 as 
 Begin 
@@ -1046,7 +1046,7 @@ Salary
 DeptAverageSalary*/
 
 GO
-Create PROCEDURE Salary_ABOVE_AVG
+CREATE OR CREATE OR ALTER PROCEDURE Salary_ABOVE_AVG
 as 
 Begin 
 Select EmployeeName, Department, salary from mulazim m
@@ -1058,7 +1058,7 @@ GO
 Exec Salary_ABOVE_AVG
 
 GO
-Create PROCEDURE SalaryABOVEAVG
+CREATE OR CREATE OR ALTER PROCEDURE SalaryABOVEAVG
 as 
 Begin 
 WITH CTE AS
@@ -1104,7 +1104,7 @@ Salary
 Rank*/
 
 GO
-CREATE PROCEDURE THIRDHIGHESTSalary 
+CREATE OR CREATE OR ALTER PROCEDURE THIRDHIGHESTSalary 
 as
 Begin
 WITH CTE AS
@@ -1117,8 +1117,6 @@ SELECT EmployeeName, Department, Salary ,Ranking from CTE
 Where Ranking <= 3
 END
 GO
-
-GO
 EXEC THIRDHIGHESTSalary
 
 
@@ -1128,7 +1126,7 @@ EXEC THIRDHIGHESTSalary
 (CTE + ROW_NUMBER() use karo)*/
 
 GO
-CREATE PROCEDURE FirstHIGHESTSalary 
+CREATE OR CREATE OR ALTER PROCEDURE FirstHIGHESTSalary 
 as
 Begin
 WITH CTE AS
@@ -1150,7 +1148,7 @@ Create a stored procedure that calculates the total salary budget for each depar
 departments whose total salary is greater than 300,000.*/
 
 GO
-CREATE PROCEDURE TOTAL_SALARRY 
+CREATE OR CREATE OR ALTER PROCEDURE TOTAL_SALARRY 
 AS
 BEGIN
 SELECT Department, SUM(Salary) as TotalSalary from mulazim
@@ -1167,7 +1165,7 @@ Task:
 Create a stored procedure that returns top 2 highest paid employees in each department.*/
 
 GO
-CREATE PROCEDURE TOP_SALARY
+CREATE OR CREATE OR ALTER PROCEDURE TOP_SALARY
 as
 BEGIN
 ;WITH TOP_TWO_SALARYS 
@@ -1190,7 +1188,7 @@ Create a stored procedure that accepts a salary value as a parameter and returns
 greater than this value and belong to a specific department.*/
 
 GO
-CREATE PROCEDURE PARAMETER_SALARYANDDEPARTMENT
+CREATE OR CREATE OR ALTER PROCEDURE PARAMETER_SALARYANDDEPARTMENT
 @salary INT,
 @Department Varchar(50)
 AS
@@ -1207,7 +1205,7 @@ Create a stored procedure that accepts a department name as parameter and return
 employees in that department*/
 
 GO
-Create PROCEDURE THIRDHIGHEST
+CREATE OR CREATE OR ALTER PROCEDURE THIRDHIGHEST
 @DeptName VARCHAR(50)
 as
 Begin
