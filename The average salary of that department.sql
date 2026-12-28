@@ -1,36 +1,25 @@
-/*Advanced SQL
+/* Compare every employee salary with the department average.
+Expected table: Mulazim(EmployeeName, Department, Salary). */
 
-For each department in Mulazim, display:
-Department
-employeeName
-Salary
-The average salary of that department
-Mark each employee as:
-'Above Average' if their salary > department average
-'Average' if their salary = department average
-'Below Average' if their salary < department average*/
-
-WITH CTE 
-AS
+;WITH DepartmentAverage AS
 (
- Select Department, EmployeeName, Salary
- from mulazim
-),
-
-Avg_Salary
-as
-(
- Select Department, AVG(Salary) as AVGSALARY
- from Mulazim
- Group by Department
+    SELECT
+        Department,
+        AVG(CAST(Salary AS DECIMAL(18, 2))) AS AvgSalary
+    FROM Mulazim
+    GROUP BY Department
 )
-Select C.Department, C.EmployeeName, C.Salary, A.AVGSALARY,
-Case
-When C.Salary > A.AVGSALARY Then 'Above Average'
-When C.Salary =  A.AVGSALARY Then 'Average'
-Else 'Below Average'
-END AS RANKING
-From CTE C
-inner join Avg_Salary A on A.Department = C.Department
-Order by Department, EmployeeName 
-
+SELECT
+    M.Department,
+    M.EmployeeName,
+    M.Salary,
+    A.AvgSalary,
+    CASE
+        WHEN M.Salary > A.AvgSalary THEN 'Above Average'
+        WHEN M.Salary = A.AvgSalary THEN 'Average'
+        ELSE 'Below Average'
+    END AS SalaryCategory
+FROM Mulazim AS M
+INNER JOIN DepartmentAverage AS A
+    ON A.Department = M.Department
+ORDER BY M.Department, M.EmployeeName;
