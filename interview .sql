@@ -1,77 +1,48 @@
-/*✅ Question 11 (Interview Level):
+/* SQL Interview Practice — Department and Salary Analysis
+Expected table: Mulazim(EmployeeName, Department, Salary)
+*/
 
-Write a SQL query to find employees who have the same salary as the maximum salary in their department.
-
-Output:
-EmployeeName
-Department
-Salary*/
-
-Select EmployeeName, Department, Salary 
-from Mulazim m1
-where Salary =
-(Select MAx(Salary) as MAxSalary
-from mulazim m2
-Where M2.Department = M1.Department)
-
-
-/*✅ Question 12 (Tricky Logic):
-
-Write a SQL query to find departments where the average salary is greater than 70,000 AND the total number of 
-employees is more than 5.
-
-Output:
-Department
-AvgSalary
-TotalEmployees*/
-
-Select Department, AVG(Salary) AS AvgSalary , Count(*) as TotalEmployees
-from Mulazim
-GRoup by Department
-HAving AVG(Salary) > 70000 and Count(*) > 5
-
-
-/*✅ Question 15 (Tricky – Window + Conditional Logic):
-
-Write a SQL query to find each employee and the difference between their salary and the average salary of their department.
-
-Output:
-EmployeeName
-Department
-Salary
-DifferenceFromDeptAvg*/
-
-With AVGSALARY 
-AS
-( 
- Select 
- Department,
- Avg(Salary) as AvgSalary
- from Mulazim
- group by Department
-)
- Select
- M.EmployeeName,
- M.Department,
- M.Salary,
- C.AvgSalary - M.Salary as DifferenceFromDeptAvg
- From mulazim m
- Inner join 
- AVGSALARY C ON 
- M.Department= C.Department
-
- WITH AvgSalary AS
+/* Question 11 — Employees tied for the highest salary in their department. */
+SELECT EmployeeName, Department, Salary
+FROM Mulazim AS M
+WHERE Salary =
 (
-    SELECT Department, AVG(Salary) AS AvgSalary
+    SELECT MAX(M2.Salary)
+    FROM Mulazim AS M2
+    WHERE M2.Department = M.Department
+)
+ORDER BY Department, EmployeeName;
+
+
+/* Question 12 — Departments with average salary > 70,000
+and more than five employees. */
+SELECT
+    Department,
+    AVG(CAST(Salary AS DECIMAL(18, 2))) AS AvgSalary,
+    COUNT(*) AS TotalEmployees
+FROM Mulazim
+GROUP BY Department
+HAVING AVG(Salary) > 70000
+   AND COUNT(*) > 5
+ORDER BY AvgSalary DESC;
+
+
+/* Question 15 — Salary difference from department average.
+Positive = above average; negative = below average. */
+;WITH DepartmentAverage AS
+(
+    SELECT
+        Department,
+        AVG(CAST(Salary AS DECIMAL(18, 2))) AS AvgSalary
     FROM Mulazim
     GROUP BY Department
 )
-SELECT 
+SELECT
     M.EmployeeName,
     M.Department,
     M.Salary,
-    M.Salary - C.AvgSalary AS DifferenceFromDeptAvg
-FROM Mulazim M
-INNER JOIN AvgSalary C 
-    ON M.Department = C.Department
+    M.Salary - A.AvgSalary AS DifferenceFromDeptAvg
+FROM Mulazim AS M
+INNER JOIN DepartmentAverage AS A
+    ON A.Department = M.Department
 ORDER BY M.Department, M.Salary DESC;
