@@ -1,72 +1,62 @@
-/*Task:
-
-The HR wants to know the second highest salary in each department along with the employee name(s).*/
-
-WITH CTE
-AS
-
+/* Task 1
+ Return the employees who have the second-highest DISTINCT salary in each department.
+ DENSE_RANK gives the same rank to employees with tied salaries. */
+;WITH SalaryRanks AS
 (
-SELECT Department, EmployeeName, Salary,
-DENSE_RANK() OVER(Partition By Department Order By Salary Desc) as Ranking
-from mulazim
+    SELECT
+        Department,
+        EmployeeName,
+        Salary,
+        DENSE_RANK() OVER
+            (PARTITION BY Department ORDER BY Salary DESC) AS SalaryRank
+    FROM Mulazim
 )
-SELECT * from CTE
-Where  Ranking <= 2;
+SELECT Department, EmployeeName, Salary
+FROM SalaryRanks
+WHERE SalaryRank = 2;
 
 
-
-/*Write a SQL query to display:
-Department
-EmployeeName
-Salary
-AverageSalaryOfDepartment
-AboveDeptAvg (Yes/No)*/
-
-With CTE AS
+/* Task 2
+ Show each employee's salary against the department average. */
+;WITH DepartmentAverage AS
 (
- Select Department, EmployeeName, Salary from mulazim
-),
-
-AVG_SALARY as
-(
- Select Department,AVG(Salary) as AverageSalaryOfDepartment from mulazim
- Group By Department
+    SELECT Department, AVG(Salary) AS AverageSalaryOfDepartment
+    FROM Mulazim
+    GROUP BY Department
 )
+SELECT
+    M.Department,
+    M.EmployeeName,
+    M.Salary,
+    A.AverageSalaryOfDepartment,
+    CASE
+        WHEN M.Salary > A.AverageSalaryOfDepartment THEN 'YES'
+        ELSE 'NO'
+    END AS AboveDeptAvg
+FROM Mulazim AS M
+INNER JOIN DepartmentAverage AS A
+    ON A.Department = M.Department;
 
-Select C.Department, C.EmployeeName, C.Salary,  A.AverageSalaryOfDepartment,
-Case
-When Salary > AverageSalaryOfDepartment Then 'YES'
-Else 'NO'
-END AS AboveDeptAvg 
-from CTE C
-inner join AVG_SALARY A ON A.Department = C.Department
 
-
-/*Scenario:
-HR wants to classify employees per department based on Salary relative to department average:
-If Salary > Department Average → “Above Average”
-If Salary = Department Average → “Average”
-If Salary < Department Average → “Below Average”*/
-  
-;WITH  CTE
-as
+/* Task 3
+ Classify employees as Above Average, Average, or Below Average. */
+;WITH DepartmentAverage AS
 (
- Select  EmployeeName, Department,Salary
- from mulazim 
-),
-AVG_CTE
-AS
-(
- select Department, AVG(Salary) as DepartmentAverageSalary from mulazim
- group by Department
+    SELECT Department, AVG(Salary) AS DepartmentAverageSalary
+    FROM Mulazim
+    GROUP BY Department
 )
-Select  C.EmployeeName, C.Department, C.Salary, A.DepartmentAverageSalary,
-CASE 
-when C.salary > A.DepartmentAverageSalary Then 'Above Average'
-when C.salary = A.DepartmentAverageSalary Then 'Average'
-Else 'Below Average'
-END as PerformanceCategory
-from CTE C 
-INNER JOIN AVG_CTE A on A.Department=C.Department
-ORDER BY C.Department, C.Salary DESC;
-
+SELECT
+    M.EmployeeName,
+    M.Department,
+    M.Salary,
+    A.DepartmentAverageSalary,
+    CASE
+        WHEN M.Salary > A.DepartmentAverageSalary THEN 'Above Average'
+        WHEN M.Salary = A.DepartmentAverageSalary THEN 'Average'
+        ELSE 'Below Average'
+    END AS PerformanceCategory
+FROM Mulazim AS M
+INNER JOIN DepartmentAverage AS A
+    ON A.Department = M.Department
+ORDER BY M.Department, M.Salary DESC;
