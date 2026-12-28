@@ -1,12 +1,12 @@
-Write a SQL query to find departments where the average salary is greater than 70,000 AND the total number of 
-employees is more than 5.
+/* Departments with average salary above 70,000 and more than five employees.
+Expected table: Mulazim(Department, Salary). */
 
-Output:
-Department
-AvgSalary
-TotalEmployees*/
-
-Select Department, AVG(Salary) AS AvgSalary , Count(*) as TotalEmployees
-from Mulazim
-GRoup by Department
-HAving AVG(Salary) > 70000 and Count(*) > 5
+SELECT
+    Department,
+    AVG(CAST(Salary AS DECIMAL(18, 2))) AS AvgSalary,
+    COUNT(*) AS TotalEmployees
+FROM Mulazim
+GROUP BY Department
+HAVING AVG(Salary) > 70000
+   AND COUNT(*) > 5
+ORDER BY AvgSalary DESC;
