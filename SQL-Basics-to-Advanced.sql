@@ -482,12 +482,7 @@ WHERE m1.Salary <
 )
 GROUP BY m1.Department; 
 
-select m1.Department,  Count(*) as TOTAL_NUMBER  from mulazim m1
-where m1.salary < (Select AVG(m2.Salary) as total_Salary from mulazim m2 
-where 
-m2.Department = m1.Department
-)
-GROUP BY m1.Department
+-- The department-level count query is provided above.
 
 
 
