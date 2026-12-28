@@ -1,11 +1,14 @@
-/*Question 10 (Advanced –
-Write a SQL query to find the third highest salary in the entire company.*/
-
-;With CTE as
+/* Third-highest DISTINCT salary in the entire company.
+DENSE_RANK assigns the same rank to tied salaries. */
+;WITH SalaryRanks AS
 (
- Select EmployeeName, Salary,
- Row_Number() Over(Order by Salary Desc) AS Salary_Ranking
- From Mulazim 
+    SELECT
+        EmployeeName,
+        Salary,
+        DENSE_RANK() OVER (ORDER BY Salary DESC) AS SalaryRank
+    FROM Mulazim
 )
-Select  EmployeeName, Salary from CTE
-Where Salary_Ranking = 3
+SELECT EmployeeName, Salary
+FROM SalaryRanks
+WHERE SalaryRank = 3
+ORDER BY EmployeeName;
