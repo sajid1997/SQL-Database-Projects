@@ -40,7 +40,7 @@ A collection of SQL Server exercises focused on employee, department, attendance
 
 The exercises use different practice schemas and tables, including `Mulazim`, `Employees`, `Department`, and `Attendances`. These are not assumed to be one unified database. Check the table and column names in each script and prepare the matching schema before execution.
 
-A few exercises include schema notes where a relationship or table definition needs confirmation.
+Stored procedure examples use `CREATE OR ALTER PROCEDURE` and require SQL Server 2016 SP1 or later. Check each script's header for its expected table and columns.
 
 ## Tools
 
